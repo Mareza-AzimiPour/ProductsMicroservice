@@ -1,0 +1,33 @@
+server:
+  port: 8087
+spring:
+  application:
+    name: ProductsMicroservice
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    admin:
+      auto-create: true
+    producer:
+      bootstrap-servers: localhost:9092
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: com.example.ws.product.kafka.ProductCreatedEventSerializer
+      acks: all                # منتظر تأیید از همه Replica
+      retries: 10              # تعداد تلاش مجدد برای ارسال ناموفق
+      batch-size: 16384        # سایز batch در بایت (پیش‌فرض: 16KB)
+      buffer-memory: 33554432  # اندازه بافر producer (پیش‌فرض: 32MB)
+      properties:
+          delivery-timeout-ms: 120000  # حداکثر زمان تحمل برای تحویل (۲ دقیقه)
+          linger-ms: 0             # زمان انتظار قبل از batch ارسال (برای بهبود عملکرد)
+          retry.backoff.ms: 1000
+          reconnect.backoff.ms: 500
+          reconnect.backoff.max.ms: 10000
+    consumer:
+      bootstrap-servers: localhost:9092
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: com.example.ws.product.kafka.ProductCreatedEventDeserializer
+      group-id: product
+      properties:
+        retry.backoff.ms: 1000
+        reconnect.backoff.ms: 500
+        reconnect.backoff.max.ms: 10000
